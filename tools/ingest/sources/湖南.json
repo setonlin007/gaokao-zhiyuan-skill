@@ -1,0 +1,43 @@
+{
+  "省份": "湖南",
+  "_说明": "湖南=3+1+2 院校专业组(本科批普通志愿45个),2021首届新高考→2023/2024/2025三年齐。官方域已迁 jyt.hunan.gov.cn(.gov.cn 在 fetch allowlist 内→可优先自动抓取,四省里最顺);旧域 hneeb.cn/hneao.edu.cn 已非权威口。一分一段/投档线格式待实地核验。本文件为脚手架,URL 待填(从官网公告列表发现后填入)。",
+  "datasets": [
+    {
+      "dataset": "一分一段表",
+      "format": "待核验(pdf_text?/excel?)",
+      "publisher": "湖南省教育考试院",
+      "year": 2025,
+      "公告页URL": "待填(jyt.hunan.gov.cn 成绩分布/一分一段)",
+      "直链": "待填",
+      "discovery": { "query": "湖南 2025 高考 一分一段 成绩分布 物理类 历史类", "allow_domains": ["jyt.hunan.gov.cn", "hunan.gov.cn"] }
+    },
+    {
+      "dataset": "投档单位最低位次",
+      "format": "待核验(pdf_text?)",
+      "publisher": "湖南省教育考试院",
+      "year": 2025,
+      "_内联选科": "待核验:投档线是否内联再选要求(决定真过滤 vs 附注)",
+      "公告页URL": "待填(本科批平行志愿投档分数线;2023/2024/2025三年)",
+      "直链": "待填",
+      "discovery": { "query": "湖南 2025 本科批 院校专业组 投档分数线 物理 历史", "allow_domains": ["jyt.hunan.gov.cn", "hunan.gov.cn"] }
+    },
+    {
+      "dataset": "选科要求",
+      "format": "待核验(pdf_text?)",
+      "publisher": "湖南省教育考试院",
+      "year": 2026,
+      "公告页URL": "待填(若投档线已内联则可省)",
+      "直链": "待填",
+      "discovery": { "query": "湖南 2026 普通高校 选考科目要求", "allow_domains": ["jyt.hunan.gov.cn", "hunan.gov.cn"] }
+    },
+    {
+      "dataset": "招生计划",
+      "format": "待核验",
+      "publisher": "湖南省教育考试院",
+      "year": 2026,
+      "公告页URL": "待填(招生计划)",
+      "直链": "待填",
+      "discovery": { "query": "湖南 2026 招生计划", "allow_domains": ["jyt.hunan.gov.cn", "hunan.gov.cn"] }
+    }
+  ]
+}

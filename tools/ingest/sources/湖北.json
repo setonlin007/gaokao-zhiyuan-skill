@@ -1,19 +1,47 @@
 {
   "省份": "湖北",
-  "_说明": "真实形态示例。primary_url/mirror_urls 须为官方域；column_map 由 LLM 辅助生成后人复核、确定性复用。自测不读本文件（见 selfcheck.py 内联夹具）。",
+  "_说明": "湖北=3+1+2 院校专业组(本科批45个),2021首届新高考→2023/2024/2025三年齐。一分一段(成绩分布)官方为【6张JPG图片】(已实测确认)→确定性OCR(复用江苏路径,湖北版式按真实图片标定,见 design §5.4)。官方域 hbea.edu.cn 运行环境【境外不可达】(TLS证书域名无效/反复断连,README §4)+ hbccks.cn 证书无效→数据走人工下载(见 人工下载清单-湖北.md);可先试教育厅镜像 jyt.hubei.gov.cn(.gov.cn 在 allowlist)。本文件为脚手架,直链/锚点待填。",
   "datasets": [
     {
       "dataset": "一分一段表",
-      "year": 2026,
-      "format": "html_table",
+      "format": "jpg_ocr",
       "publisher": "湖北省教育考试院",
-      "primary_url": "https://www.hbea.edu.cn/html/2026-06/示例公告.html",
-      "mirror_urls": ["https://hbsjyt.gov.cn/示例镜像.html"],
-      "table_selector": { "index": 1 },
-      "skip_rows": 1,
-      "column_map": { "分数": 0, "本段人数": 1, "累计人数": 2 },
+      "year": 2025,
       "const_cols": { "科类": "物理类" },
-      "discovery": { "query": "湖北 2026 物理类 一分一段表 考试院", "allow_domains": ["hbea.edu.cn"] }
+      "_图片": "物理类/历史类各约6张JPG;落盘 data/_raw/湖北/yfyd_<year>_<科类>_p1..p6.jpg",
+      "公告页URL": "待填(hbea.edu.cn 成绩分布;镜像 jyt.hubei.gov.cn)",
+      "直链": "待填(6张JPG直链)",
+      "anchor": "待填(物理/历史各一个 分数→累计位次 锚点,供OCR自检)",
+      "_OCR版式": "待核验:页/块/列布局(江苏=2页×3块×3列),湖北可能不同→按真实图片标定 reconstruct 参数",
+      "discovery": { "query": "湖北 2025 高考 成绩分布 一分一段 物理类 历史类 hbea", "allow_domains": ["hbea.edu.cn", "jyt.hubei.gov.cn", "hubei.gov.cn"] }
+    },
+    {
+      "dataset": "投档单位最低位次",
+      "format": "待核验(pdf_text?/图片?)",
+      "publisher": "湖北省教育考试院",
+      "year": 2025,
+      "_内联选科": "待核验:投档线是否内联再选要求(决定真过滤 vs 附注)",
+      "公告页URL": "待填(本科批投档线;2023/2024/2025三年)",
+      "直链": "待填",
+      "discovery": { "query": "湖北 2025 本科批 院校专业组 投档线 物理 历史 hbea", "allow_domains": ["hbea.edu.cn", "jyt.hubei.gov.cn", "hubei.gov.cn"] }
+    },
+    {
+      "dataset": "选科要求",
+      "format": "待核验(pdf_text?)",
+      "publisher": "湖北省教育考试院",
+      "year": 2026,
+      "公告页URL": "待填(若投档线已内联则可省)",
+      "直链": "待填",
+      "discovery": { "query": "湖北 2026 普通高校 选考科目要求", "allow_domains": ["hbea.edu.cn", "jyt.hubei.gov.cn", "hubei.gov.cn"] }
+    },
+    {
+      "dataset": "招生计划",
+      "format": "待核验",
+      "publisher": "湖北省教育考试院",
+      "year": 2026,
+      "公告页URL": "待填(招生计划专刊)",
+      "直链": "待填",
+      "discovery": { "query": "湖北 2026 招生计划 本科", "allow_domains": ["hbea.edu.cn", "jyt.hubei.gov.cn", "hubei.gov.cn"] }
     }
   ]
 }

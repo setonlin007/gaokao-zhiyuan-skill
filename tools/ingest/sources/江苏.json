@@ -1,0 +1,29 @@
+{
+  "省份": "江苏",
+  "_说明": "真实形态(2026-06-09 实地核验)。江苏=3+1+2·院校专业组(与广东同模式)。投档线为公开文本PDF(物理82页/历史36页,jseea.cn),只给【投档最低分】→ 用一分一段换【最低位次】;选科【再选要求内联在专业组名首括号】→ 投档单位级真过滤。一分一段官方只发JPG图片→确定性OCR(tesseract)+算术恒等自检(见 ocr_yfyd_jiangsu.py)。建库见 run_jiangsu.py。",
+  "datasets": [
+    {
+      "dataset": "一分一段表",
+      "format": "jpg_ocr",
+      "publisher": "江苏省教育考试院",
+      "year": 2025,
+      "公告页URL": "https://www.jseea.cn/webfile/index/index_zkxx/2025-06-24/7343234265133355008.html",
+      "物理类直链": "https://www.jseea.cn/webfile/upload/2025/06-24/19-09-070773-818991274.jpg",
+      "历史类直链": "https://www.jseea.cn/webfile/upload/2025/06-24/19-09-080264-1984111850.jpg",
+      "解析": "ocr_yfyd_jiangsu.py：2x→二值化去水印→tesseract(数字白名单)→坐标重建(2页×3块×3列)→算术恒等修复+锚点核验(物理600→34888/历史600→5796)。数字不经LLM。",
+      "discovery": { "query": "江苏 2025 逐分段统计表 物理 历史 jseea", "allow_domains": ["jseea.cn"] }
+    },
+    {
+      "dataset": "投档单位最低位次+选科要求",
+      "format": "pdf_text",
+      "publisher": "江苏省教育考试院",
+      "year": 2025,
+      "物理类直链": "https://www.jseea.cn/webfile/upload/2025/07-18/09-33-5302461102655621.pdf",
+      "历史类直链": "https://www.jseea.cn/webfile/upload/2025/07-18/09-33-380724-1917118608.pdf",
+      "公告页URL": "https://www.jseea.cn/webfile/index/index_zkxx/2025-07-18/7351781448019349504.html",
+      "行正则": "(\\d{4})\\s+([一-龥A-Za-z（）]+?)(\\d{2})专业组((?:\\([^()]*\\))+)\\s+(\\d{3})",
+      "解析": "run_jiangsu.py：院校代号-专业组号=投档单位id；投档最低分→一分一段换位次；首括号=再选要求(不限/单科/X和Y)→3+1+2选科要求(首选物理/历史+再选必选)。",
+      "discovery": { "query": "江苏 2025 普通类本科批 平行志愿投档线 物理 历史 jseea PDF", "allow_domains": ["jseea.cn"] }
+    }
+  ]
+}

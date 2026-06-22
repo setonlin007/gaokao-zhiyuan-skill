@@ -1,0 +1,47 @@
+{
+  "省份": "安徽",
+  "_说明": "安徽=3+1+2 院校专业组(本科批45个,每组6专业+服从),2024首届新高考→往年投档仅2024/2025两年。官方域 ahzsks.cn【不以 .edu.cn/.gov.cn 结尾→不在 fetch allowlist】,需在 discovery.allow_domains 显式声明并优先找 jyt.ah.gov.cn / *.ah.gov.cn 镜像直链,否则人工下载(见 人工下载清单-安徽.md)。【教师核验】一分一段官方为图片版(2024年为5张PNG)→走OCR;选科要求【非内联】,通过独立系统 xgk.ahzsks.cn/xgkcx/ 查询→需单独抓选科文件做 join(广东式院校×专业类附注,非江苏式投档单位级内联真过滤)。本文件为脚手架,URL/锚点待填。",
+  "datasets": [
+    {
+      "dataset": "一分一段表",
+      "format": "jpg_ocr",
+      "publisher": "安徽省教育招生考试院",
+      "year": 2025,
+      "const_cols": {},
+      "_格式": "教师核验:2024年官方为图片版(5张PNG);2026是否改数字表格待确认,下到后核实。图片则走OCR(§5.4),版式按真实图片标定+锚点自检。",
+      "公告页URL": "待填(物理类/历史类各一份)",
+      "直链": "待填",
+      "anchor": "待填(一个 分数→累计位次 锚点,供OCR自检)",
+      "discovery": { "query": "安徽 2025 高考 一分一段表 物理类 历史类 ahzsks", "allow_domains": ["ahzsks.cn", "jyt.ah.gov.cn", "ah.gov.cn"] }
+    },
+    {
+      "dataset": "投档单位最低位次",
+      "format": "待核验(pdf_text?)",
+      "publisher": "安徽省教育招生考试院",
+      "year": 2025,
+      "_内联选科": "教师核验:投档线【不内联】再选要求(选科在 xgk.ahzsks.cn 独立系统)→选科走广东式(院校×专业类附注),不做江苏式投档单位级内联真过滤",
+      "公告页URL": "待填(本科批院校专业组投档分数线)",
+      "直链": "待填",
+      "discovery": { "query": "安徽 2025 本科批 院校专业组 投档最低分 物理 历史 ahzsks", "allow_domains": ["ahzsks.cn", "jyt.ah.gov.cn", "ah.gov.cn"] }
+    },
+    {
+      "dataset": "选科要求",
+      "format": "待核验(系统/pdf_text?)",
+      "publisher": "安徽省教育招生考试院",
+      "year": 2026,
+      "_来源": "教师核验:独立选科系统 xgk.ahzsks.cn/xgkcx/(非投档线内联)→需单独抓取做 join",
+      "公告页URL": "待填(选考科目要求,独立系统/公告)",
+      "直链": "待填",
+      "discovery": { "query": "安徽 2026 普通高校 选科要求 选考科目 ahzsks", "allow_domains": ["ahzsks.cn", "jyt.ah.gov.cn", "ah.gov.cn"] }
+    },
+    {
+      "dataset": "招生计划",
+      "format": "待核验",
+      "publisher": "安徽省教育招生考试院",
+      "year": 2026,
+      "公告页URL": "待填(招生计划专刊)",
+      "直链": "待填",
+      "discovery": { "query": "安徽 2026 招生计划 专刊 ahzsks", "allow_domains": ["ahzsks.cn", "jyt.ah.gov.cn", "ah.gov.cn"] }
+    }
+  ]
+}

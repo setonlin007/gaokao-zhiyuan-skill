@@ -54,11 +54,26 @@ def main():
     first, optional, xk_disp = parse_xuanke(a.选科)
     prov_dir = os.path.join(SKILL, "data", "provinces", a.省份)
     if not os.path.isdir(prov_dir):
-        print(f"暂未建库的省份：{a.省份}（当前已覆盖：广东、山东）"); sys.exit(1)
+        print(f"暂未建库的省份：{a.省份}（当前已覆盖：广东、山东、江苏）"); sys.exit(1)
 
     # P0 阶段
     tl = data_loader.load_timeline(prov_dir)
     st = stage_mod.detect_stage(tl, date.fromisoformat(a.今天))
+
+    # 硬数据就位检查（铁律九不让步）：时间线已建、但一分一段/投档位次等硬数据尚未回填时，
+    # 优雅降级——给 P0 阶段 + 官方查询入口，绝不崩溃、绝不臆造位次/概率。
+    yfyd_path = os.path.join(prov_dir, "一分一段表.csv")
+    minrank_path = os.path.join(prov_dir, "投档单位最低位次.csv")
+    if not (os.path.exists(yfyd_path) and os.path.exists(minrank_path)):
+        print(
+            f"【{a.省份}】时间线已建库——P0 阶段判定可用（当前阶段「{st.phase}」，分数口径「{st.score_caliber}」），"
+            f"但本省一分一段/投档位次等硬数据尚未回填，Q1 选校暂不可用。\n"
+            f"  · 现在可用：Q0 规则科普、Q2 看校（与省份无关，已全国可用）。\n"
+            f"  · Q1 需要的硬数据：一分一段 + 投档单位最低位次 + 选科要求 + 招生计划"
+            f"（下载指引见 tools/ingest/人工下载清单-{a.省份}.md）。\n"
+            f"  · 出分后（{tl.get('出分日', '当年放榜')}）官方一分一段发布、数据回填并过校验闸门后，本省 Q1 即可用。\n"
+            f"  · 在此之前请用官方阳光高考平台 / 省考试院查询，本助手绝不臆造位次或录取概率（铁律一/三）。")
+        sys.exit(0)
 
     # 科类由该省【科类体系】决定（铁律四：模式因省而异，不写死）：
     #   3+1+2（广东/湖北…）→ 按首选分 物理类/历史类，投档与一分一段都分轨；
@@ -140,6 +155,25 @@ def main():
                                       "选科标记": "[选科❌无资格]"}
         sd_total = len(eligible)
         sd_match_n = sum(1 for u in eligible if u["投档单位id"] in unit_xk_index)
+    elif os.path.exists(os.path.join(prov_dir, "选科要求.csv")):
+        # 江苏(3+1+2)：选科【再选要求内联在专业组名】→ 选科要求.csv 已到【投档单位(院校专业组)级】，
+        # 直接用广东 3+1+2 选科匹配器(首选+再选必选)做投档单位级【真过滤·路线a】，无"待核对"。
+        js_xk = data_loader.load_subject_requirements(prov_dir, kelei=kelei)
+        unit_xk_index = {}
+        for r in js_xk:
+            uid = r.get("投档单位id")
+            if not uid:
+                continue
+            ok, reason = subject_filter.matches(r, first, optional)
+            desc = subject_filter.describe(r)
+            if ok:
+                unit_xk_index[uid] = {"ok": True, "选科要求": f"✅ {desc}",
+                                      "选科标记": "[选科✅有资格]"}
+            else:
+                unit_xk_index[uid] = {"ok": False, "选科要求": f"❌ {desc}：{reason}",
+                                      "选科标记": "[选科❌无资格]"}
+        sd_total = len(eligible)
+        sd_match_n = sum(1 for u in eligible if u["投档单位id"] in unit_xk_index)
     else:
         # 广东(3+1+2)：官方选考系统数据，院校×专业类级（次优级：整校无资格 hard-exclude + 逐校附注）。
         xk_rows = subject_advice.load(os.path.join(prov_dir, "选科要求_专业类.csv"))
@@ -168,11 +202,14 @@ def main():
             "考生选科": xk_disp, "选科预警": warn,
             "选科剔除整校数": result.get("选科剔除整校数", 0),
             "选科剔除整校样例": result.get("选科剔除整校样例", [])}
-    if 科类体系 == "3+3":
-        # 山东：投档单位级真过滤（matched 真过滤、剔除无资格；未匹配标待核对，已诚实标注）
-        meta.update({"选科模式": "山东投档单位级", "选科已校验": True,
+    if unit_xk_index is not None:
+        # 投档单位级真过滤（山东=按官方选考公告 join；江苏=再选要求内联，100%覆盖）。
+        meta.update({"选科模式": "投档单位级真过滤", "选科已校验": True,
                      "选科剔除单位数": result.get("选科剔除单位数", 0),
-                     "选科真匹配数": sd_match_n, "选科总单位数": sd_total})
+                     "选科真匹配数": sd_match_n, "选科总单位数": sd_total,
+                     "选科来源": ("官方《选考科目要求公告》join，未匹配标❓待核对"
+                                  if 科类体系 == "3+3"
+                                  else "官方投档线·再选要求内联，覆盖每个投档单位")})
     else:
         # 广东：选科已校验=False（组代码级硬过滤未达成，诚实保留"需官方目录"声明）
         meta.update({"选科已校验": False,

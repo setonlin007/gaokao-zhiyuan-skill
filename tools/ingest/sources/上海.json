@@ -1,0 +1,44 @@
+{
+  "省份": "上海",
+  "_说明": "上海=3+3 综合位次 + 院校专业组(本科普通批24个,每组4专业)。成绩分布表(一分一段)官方为【图片版】→确定性OCR(复用 ocr 通用路径,版式按真实图片标定,见 design §5.4)。官方域 shmeea.edu.cn(.edu.cn 在 fetch allowlist 内)。直链/公告页URL 待实地核验或放榜后填入(见 人工下载清单-上海.md);选科走山东式 sd_match。本文件为脚手架,URL/锚点待填。",
+  "datasets": [
+    {
+      "dataset": "一分一段表",
+      "format": "jpg_ocr",
+      "publisher": "上海市教育考试院",
+      "year": 2025,
+      "const_cols": { "科类": "综合" },
+      "公告页URL": "待填(shmeea.edu.cn 成绩分布表公告)",
+      "直链": "待填(图片直链)",
+      "anchor": "待填(一个 分数→累计位次 锚点,供OCR自检)",
+      "discovery": { "query": "上海 2025 高考 成绩分布表 一分一段 shmeea", "allow_domains": ["shmeea.edu.cn"] }
+    },
+    {
+      "dataset": "投档单位最低位次",
+      "format": "待核验(pdf_text?/图片?)",
+      "publisher": "上海市教育考试院",
+      "year": 2025,
+      "公告页URL": "待填(本科普通批平行志愿投档分数线)",
+      "直链": "待填",
+      "discovery": { "query": "上海 2025 本科普通批 平行志愿 院校专业组 投档分数线 shmeea", "allow_domains": ["shmeea.edu.cn"] }
+    },
+    {
+      "dataset": "选科要求",
+      "format": "待核验(pdf_text?)",
+      "publisher": "上海市教育考试院",
+      "year": 2026,
+      "公告页URL": "待填(选考科目要求)",
+      "直链": "待填",
+      "discovery": { "query": "上海 2026 普通高校 选考科目要求 对照 shmeea", "allow_domains": ["shmeea.edu.cn"] }
+    },
+    {
+      "dataset": "招生计划",
+      "format": "待核验",
+      "publisher": "上海市教育考试院",
+      "year": 2026,
+      "公告页URL": "待填(招生专业目录/计划)",
+      "直链": "待填",
+      "discovery": { "query": "上海 2026 招生专业目录 计划 shmeea", "allow_domains": ["shmeea.edu.cn"] }
+    }
+  ]
+}

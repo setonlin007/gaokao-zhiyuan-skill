@@ -40,6 +40,7 @@ def aggregate_units(min_rank_rows, recent_years=config.RECENT_YEARS):
             "院校名": latest.get("院校名", ""),
             "专业组代码": latest.get("专业组代码", ""),
             "专业名": latest.get("专业名", ""),      # 专业(类)平行志愿省（山东等）展示用
+            "位次封顶": str(latest.get("位次封顶", "")) == "1",  # 江苏:投档分超一分一段顶档,位次为上界
             "基准位次": base,                       # 最新年位次（不跨年均值）
             "基准年": latest["year"],
             "r_band": (min(stable), max(stable)),   # 仅含稳定(同组可信)年份

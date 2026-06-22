@@ -277,7 +277,8 @@ check("山东分档基准=专业平行综合位次", "专业平行" in sd_res["�
 # 端到端渲染：投档单位显示『院校·专业名』，科类=综合
 sd_meta = {"省份": "山东", "科类": "综合",
            "输入说明": "600分（综合位次）", "考生选科": "物理、化学、生物",
-           "选科模式": "山东投档单位级", "选科已校验": True,
+           "选科模式": "投档单位级真过滤",
+           "选科来源": "官方《选考科目要求公告》join，未匹配标❓待核对", "选科已校验": True,
            "选科剔除单位数": sd_res["选科剔除单位数"],
            "选科真匹配数": sum(1 for u in sd_eligible if u["投档单位id"] in xk_jia),
            "选科总单位数": len(sd_eligible)}
@@ -287,6 +288,152 @@ check("山东答案标科类=综合(非物理类/历史类分轨)", "**科类**�
 check("山东答案表头未按物理/历史分轨", "**科类**：物理类" not in sd_answer and "**科类**：历史类" not in sd_answer, True)
 check("山东答案含选科真过滤说明", "选科真过滤" in sd_answer or "投档单位级真过滤" in sd_answer, True)
 check("山东答案含免责尾巴", "不构成填报建议或录取承诺" in sd_answer, True)
+
+# ──────────────────────────────────────────────────────────────
+# 测试8：江苏"3+1+2 · 院校专业组 · 投档单位级选科真过滤(再选内联)"
+# ──────────────────────────────────────────────────────────────
+section("测试8 · 江苏 3+1+2院校专业组 + 投档单位级选科真过滤（再选内联）")
+JS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_selfcheck_data", "江苏")
+js_tl = data_loader.load_timeline(JS_DIR)
+check("江苏科类体系=3+1+2", js_tl.get("科类体系"), "3+1+2")
+check("江苏投档单位粒度=院校专业组", js_tl.get("投档单位粒度"), "院校专业组")
+check("江苏可填志愿数=40", js_tl["可填志愿数"]["本科批"], 40)
+
+js_min = data_loader.load_min_ranks(JS_DIR, kelei="物理类")
+js_xk = data_loader.load_subject_requirements(JS_DIR, kelei="物理类")
+js_eligible = [{"投档单位id": r["投档单位id"], "院校名": r["院校名"],
+                "专业组代码": r["专业组代码"]} for r in js_min if r["year"] == 2026]
+
+
+def js_unit_xk(first, optional):
+    idx = {}
+    for r in js_xk:
+        ok, _ = subject_filter.matches(r, first, optional)
+        idx[r["投档单位id"]] = {"ok": ok, "选科要求": subject_filter.describe(r),
+                               "选科标记": "[选科✅有资格]" if ok else "[选科❌无资格]"}
+    return idx
+
+
+# 考生甲：物理+化学+生物（满足含化学/生物的组）
+res = chongwenbao.rank_candidates(
+    10000, js_eligible, js_min, [], volunteer_slots=40,
+    unit_grain="院校专业组", volunteer_mode="院校专业组",
+    unit_xk_index=js_unit_xk("物理", {"化学", "生物"}))
+
+
+def jids(g):
+    return sorted(c["投档单位id"] for c in res[g])
+
+
+print(f"  冲 {jids('冲')} | 稳 {jids('稳')} | 保 {jids('保')}（选科剔除 {res['选科剔除单位数']}）")
+check("江苏 冲档(位次8500)", jids("冲"), ["J001-01"])
+check("江苏 稳档(位次9500)", jids("稳"), ["J001-03"])
+check("江苏 保档(位次12000)", jids("保"), ["J002-02"])
+check("江苏 J003(位次7000,差太多)不列", "J003-01" not in (jids("冲") + jids("稳") + jids("保")), True)
+check("甲(有化学生物) 选科剔除=0", res["选科剔除单位数"], 0)
+check("甲 J001-01 选科✅", next(c for c in res["冲"] if c["投档单位id"] == "J001-01")["选科标记"], "[选科✅有资格]")
+
+# 考生乙：物理+政治+地理（无化学/生物）→ J001-01(需化学)、J002-02(需化学+生物) 被剔
+res2 = chongwenbao.rank_candidates(
+    10000, js_eligible, js_min, [], volunteer_slots=40,
+    unit_grain="院校专业组", volunteer_mode="院校专业组",
+    unit_xk_index=js_unit_xk("物理", {"政治", "地理"}))
+js2_all = [c["投档单位id"] for g in ("冲", "稳", "保") for c in res2[g]]
+check("乙(无化学) J001-01被选科剔除", "J001-01" not in js2_all, True)
+check("乙(无化生) J002-02被选科剔除", "J002-02" not in js2_all, True)
+check("乙 选科剔除≥2", res2["选科剔除单位数"] >= 2, True)
+# 江苏渲染：院校专业组(组XX) + 投档单位级真过滤说明
+js_meta = {"省份": "江苏", "科类": "物理类", "输入说明": "位次10000", "考生选科": "物理、化学、生物",
+           "选科模式": "投档单位级真过滤", "选科来源": "官方投档线·再选要求内联，覆盖每个投档单位",
+           "选科已校验": True, "选科剔除单位数": 0,
+           "选科真匹配数": len(js_eligible), "选科总单位数": len(js_eligible)}
+js_ans = render.render_q1(stage.detect_stage(js_tl, date(2026, 6, 30)), res, js_meta)
+check("江苏答案院校专业组(组01)", "（组01）" in js_ans or "组01" in js_ans, True)
+check("江苏答案含选科真过滤说明", "投档单位级真过滤" in js_ans or "选科真过滤" in js_ans, True)
+check("江苏答案含免责尾巴", "不构成填报建议或录取承诺" in js_ans, True)
+
+# ──────────────────────────────────────────────────────────────
+# 测试9：上海"3+3 综合位次 · 院校专业组 · 组级 sd_match 选科"——新交叉组合
+#   验证 DESIGN §8/§11.2 风险3 的最大不确定点：3+3 科类分支 与 院校专业组 调剂分支
+#   【解耦且同时正确】——上海虽是 3+3（综合/sd_match，同山东），调剂口径却必须是
+#   院校专业组组内调剂（同江苏），不是山东的"无校内调剂"。
+# ──────────────────────────────────────────────────────────────
+section("测试9 · 上海 3+3综合 + 院校专业组（新交叉组合，DESIGN §8/§11.2 风险3）")
+SH_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_selfcheck_data", "上海")
+sh_tl = data_loader.load_timeline(SH_DIR)
+check("上海科类体系=3+3", sh_tl.get("科类体系"), "3+3")
+check("上海志愿模式=院校专业组", sh_tl.get("志愿模式"), "院校专业组")
+check("上海投档单位粒度=院校专业组", sh_tl.get("投档单位粒度"), "院校专业组")
+check("上海可填志愿数=24", sh_tl["可填志愿数"]["本科批"], 24)
+
+# 3+3：科类=综合，分数→综合位次（不分物理/历史）
+sh_yf = data_loader.load_yifenyiduan(SH_DIR, "综合", year=2026)
+sh_table, sh_desc = rank.build_score_to_rank(sh_yf)
+check("上海580分→综合位次10000", rank.score_to_rank(580, sh_table, sh_desc), 10000)
+
+sh_min = data_loader.load_min_ranks(SH_DIR, kelei="综合")
+sh_plans = data_loader.load_plans(SH_DIR, kelei="综合")
+sh_latest = max(r["year"] for r in sh_min)
+sh_eligible, sh_seen = [], set()
+for r in sh_min:
+    uid = r["投档单位id"]
+    if r["year"] == sh_latest and uid not in sh_seen:
+        sh_seen.add(uid)
+        sh_eligible.append({"投档单位id": uid, "院校名": r["院校名"],
+                            "专业组代码": r["专业组代码"], "专业名": r.get("专业名", "")})
+# 选科：3+3 走 sd_match（要求类型/要求科目），投档单位级真过滤（同山东分支）
+sh_xk_raw = data_loader.load_subject_requirements(SH_DIR, kelei=None)
+
+
+def build_sh_xk(student_subjects):
+    idx = {}
+    for r in sh_xk_raw:
+        uid = r.get("投档单位id")
+        if not uid:
+            continue
+        rtype = r.get("要求类型", "不限")
+        rsubj = [s for s in (r.get("要求科目", "") or "").split(",") if s]
+        ok, _ = subject_filter.sd_match(rtype, rsubj, student_subjects)
+        idx[uid] = {"ok": ok, "选科要求": ("✅" if ok else "❌"),
+                    "选科标记": "[选科✅有资格]" if ok else "[选科❌无资格]"}
+    return idx
+
+
+# 考生甲：物理+化学+生物（综合位次10000）
+sh_xk_jia = build_sh_xk({"物理", "化学", "生物"})
+sh_res = chongwenbao.rank_candidates(
+    10000, sh_eligible, sh_min, sh_plans,
+    volunteer_slots=sh_tl["可填志愿数"]["本科批"],
+    unit_grain=sh_tl["投档单位粒度"],
+    volunteer_mode=sh_tl["志愿模式"],
+    unit_xk_index=sh_xk_jia)
+
+
+def sh_ids(gear):
+    return sorted(c["投档单位id"] for c in sh_res[gear])
+
+
+print(f"  考生综合位次10000，粒度 {sh_res['投档单位粒度']}，模式 {sh_res['志愿模式']}")
+print(f"  冲 {sh_ids('冲')} | 稳 {sh_ids('稳')} | 保 {sh_ids('保')}（选科剔除 {sh_res['选科剔除单位数']}）")
+check("上海 冲档(位次8500)", sh_ids("冲"), ["SH001-01"])
+check("上海 稳档(位次9500)", sh_ids("稳"), ["SH001-02"])
+check("上海 保档(位次11000/12000)", sh_ids("保"), ["SH002-01", "SH005-01"])
+sh_all = sh_ids("冲") + sh_ids("稳") + sh_ids("保")
+check("上海 SH003-01(位次7000差太多)不列", "SH003-01" not in sh_all, True)
+# 选科：甲缺政治 → SH004-01(均须物理政治)被hard-exclude；SH005-01不在选考库→❓待核对
+check("上海 甲 选科剔除单位数=1(SH004缺政治)", sh_res["选科剔除单位数"], 1)
+check("上海 SH004-01被选科hard-exclude", "SH004-01" not in sh_all, True)
+sh_s001 = next(c for c in sh_res["冲"] if c["投档单位id"] == "SH001-01")
+check("上海 SH001-01 选科✅有资格", sh_s001["选科标记"], "[选科✅有资格]")
+sh_s005 = next(c for c in sh_res["保"] if c["投档单位id"] == "SH005-01")
+check("上海 SH005-01 未匹配官方选考→❓待核对", sh_s005["选科标记"], "[选科❓待核对]")
+
+# 【核心断言】3+3 科类 与 院校专业组 调剂口径【解耦】：上海虽 3+3，但志愿模式=院校专业组
+#   → 冲档调剂提示必须是"组内调剂退档风险"（江苏口径），绝不是山东"无校内调剂"
+check("上海冲档调剂=院校专业组组内口径",
+      "组内" in sh_s001["调剂提示"] and "退档风险" in sh_s001["调剂提示"], True)
+check("上海冲档调剂≠山东无校内调剂口径", "无校内调剂" not in sh_s001["调剂提示"], True)
+check("上海分档基准=院校专业组口径(非专业平行)", "专业平行" not in sh_res["分档基准"], True)
 
 # ──────────────────────────────────────────────────────────────
 section("自测结论")
